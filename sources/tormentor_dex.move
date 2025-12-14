@@ -222,7 +222,7 @@ public entry fun create_pool<A, B>(
 /// Add Liquidity (mint shares + return Position)
 /// =======================
 public entry fun add_liquidity<A, B>(
-    registry: &PoolRegistry,
+    registry: &mut PoolRegistry,
     pool: &mut Pool<A, B>,
     mut coin_a: Coin<A>,
     amount_a: u64,
