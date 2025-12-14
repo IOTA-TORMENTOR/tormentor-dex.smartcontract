@@ -1,0 +1,39 @@
+module tormentor_dex::apple;
+
+use iota::coin;
+use iota::url;
+
+public struct APPLE has drop {}
+
+fun init(witness: APPLE, ctx: &mut TxContext) {
+    let (treasury, metadata) = coin::create_currency(
+        witness,
+        6,
+        b"APPLE",
+        b"Apple Coin", // Add name
+        b"An apple coin", // Add description
+        option::some(
+            url::new_unsafe_from_bytes(
+                b"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYwKfgtsMKcCS9S9qLWIx3CvMGD5nXdFrN6w&s",
+            ),
+        ),
+        ctx,
+    );
+
+    transfer::public_freeze_object(metadata);
+    transfer::public_transfer(treasury, tx_context::sender(ctx));
+}
+
+public fun mint(
+    treasury: &mut coin::TreasuryCap<APPLE>,
+    amount: u64,
+    recipient: address,
+    ctx: &mut TxContext,
+) {
+    let minted_coins = coin::mint(treasury, amount, ctx);
+    transfer::public_transfer(minted_coins, recipient);
+}
+
+public fun burn(treasury: &mut coin::TreasuryCap<APPLE>, coins: coin::Coin<APPLE>) {
+    coin::burn(treasury, coins);
+}
